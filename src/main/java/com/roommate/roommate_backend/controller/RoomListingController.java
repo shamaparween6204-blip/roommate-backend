@@ -12,6 +12,8 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import java.util.List;
 import java.util.Optional;
 
+import jakarta.validation.Valid;
+
 @RestController
 @RequestMapping("/roomListings")
 public class RoomListingController {
@@ -23,7 +25,7 @@ public class RoomListingController {
     private UserRepository userRepository;
 
    @PostMapping
-public RoomListing createRoomListing(@RequestBody RoomListing roomListing) {
+public RoomListing createRoomListing(@Valid @RequestBody RoomListing roomListing) {
     String email = SecurityContextHolder.getContext().getAuthentication().getName();
     User currentUser = userRepository.findByEmail(email);
     roomListing.setUser(currentUser);
@@ -71,7 +73,7 @@ public String deleteRoomListing(@PathVariable Long id) {
 }
 
 @PutMapping("/{id}")
-public String updateRoomListing(@PathVariable Long id, @RequestBody RoomListing updatedListing) {
+public String updateRoomListing(@PathVariable Long id, @Valid @RequestBody RoomListing updatedListing) {
     Optional<RoomListing> optionalListing = roomListingRepository.findById(id);
 
     if (optionalListing.isEmpty()) {
