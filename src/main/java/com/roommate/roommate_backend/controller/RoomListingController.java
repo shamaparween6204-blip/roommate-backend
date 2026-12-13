@@ -1,6 +1,8 @@
 package com.roommate.roommate_backend.controller;
 
 import com.roommate.roommate_backend.dto.RoomListingResponse;
+import com.roommate.roommate_backend.exception.NotOwnerException;
+import com.roommate.roommate_backend.exception.ResourceNotFoundException;
 import com.roommate.roommate_backend.model.RoomListing;
 import com.roommate.roommate_backend.model.User;
 import com.roommate.roommate_backend.repository.RoomListingRepository;
@@ -53,19 +55,19 @@ public class RoomListingController {
         Optional<RoomListing> optionalListing = roomListingRepository.findById(id);
 
         if (optionalListing.isEmpty()) {
-            return "Listing not found";
+            throw new ResourceNotFoundException("Listing not found");
         }
 
         RoomListing listing = optionalListing.get();
 
         if (listing.getUser() == null) {
-            return "This listing has no owner on record and cannot be deleted this way";
+            throw new NotOwnerException("This listing has no owner on record and cannot be deleted this way");
         }
 
         String email = SecurityContextHolder.getContext().getAuthentication().getName();
 
         if (!listing.getUser().getEmail().equals(email)) {
-            return "You are not allowed to delete this listing";
+            throw new NotOwnerException("You are not allowed to delete this listing");
         }
 
         roomListingRepository.deleteById(id);
@@ -77,19 +79,19 @@ public class RoomListingController {
         Optional<RoomListing> optionalListing = roomListingRepository.findById(id);
 
         if (optionalListing.isEmpty()) {
-            return "Listing not found";
+            throw new ResourceNotFoundException("Listing not found");
         }
 
         RoomListing listing = optionalListing.get();
 
         if (listing.getUser() == null) {
-            return "This listing has no owner on record and cannot be updated this way";
+            throw new NotOwnerException("This listing has no owner on record and cannot be updated this way");
         }
 
         String email = SecurityContextHolder.getContext().getAuthentication().getName();
 
         if (!listing.getUser().getEmail().equals(email)) {
-            return "You are not allowed to update this listing";
+            throw new NotOwnerException("You are not allowed to update this listing");
         }
 
         listing.setLocation(updatedListing.getLocation());
